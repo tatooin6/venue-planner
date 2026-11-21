@@ -30,16 +30,18 @@ export interface LayoutDefinition {
   objects: LayoutObject[]
 }
 
-export interface Layout {
+export interface LayoutTemplate {
   id: string
+  venueId: string
   name: string
   definition: LayoutDefinition
   createdAt: string
   updatedAt: string
 }
 
-export interface SaveLayoutInput {
+export interface SaveLayoutTemplateInput {
   id?: string
+  venueId: string
   name: string
   definition: LayoutDefinition
 }

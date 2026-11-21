@@ -20,7 +20,7 @@ Supabase Data API / PostgreSQL JSONB
 
 React components read and mutate the Zustand store while editing. Konva drag events only update that in-memory domain state. A remote write happens only when the user chooses **Save Layout**.
 
-`LayoutRepository` defines the persistence boundary. UI and editor state never call `supabase.from(...)`. `SupabaseLayoutRepository` is the only implementation that knows the Supabase API and maps database rows into domain `Layout` objects. A future repository can implement the same interface without rewriting the canvas/editor.
+`LayoutRepository` defines the persistence boundary. UI and editor state never call `supabase.from(...)`. `SupabaseLayoutRepository` is the only implementation that knows the Supabase API and maps database rows into domain `LayoutTemplate` objects. A future repository can implement the same interface without rewriting the canvas/editor.
 
 `LayoutDefinition` is an explicit serializable domain format. It is stored directly in `layouts.definition` as JSONB, exported to a JSON file, and validated before import. It is not a serialized Konva stage.
 

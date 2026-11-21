@@ -22,7 +22,7 @@ export function LoginForm() {
 
   return (
     <form className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow-sm" onSubmit={handleSubmit}>
-      <div><h1 className="text-xl font-semibold">Layout Spike</h1><p className="text-sm text-slate-600">Administrator sign in</p></div>
+      <div><h1 className="text-xl font-semibold">Venue Layouts</h1><p className="text-sm text-slate-600">Administrator sign in</p></div>
       <label className="block text-sm font-medium">Email<input className="mt-1 w-full rounded border border-slate-300 px-3 py-2" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
       <label className="block text-sm font-medium">Password<input className="mt-1 w-full rounded border border-slate-300 px-3 py-2" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}

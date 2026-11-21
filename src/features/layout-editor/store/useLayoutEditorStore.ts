@@ -1,11 +1,13 @@
 import { create } from 'zustand'
-import type { ChairObject, Layout, LayoutDefinition, TableObject } from '../types/layout'
+import type { ChairObject, LayoutDefinition, LayoutTemplate, TableObject } from '../types/layout'
 
 const canvasSize = { width: 900, height: 560 }
+const defaultVenueId = '00000000-0000-0000-0000-000000000000'
 
 interface LayoutEditorState {
-  layoutId?: string
-  layoutName: string
+  layoutTemplateId?: string
+  venueId: string
+  layoutTemplateName: string
   definition: LayoutDefinition
   selectedObjectId?: string
   addTable: () => void
@@ -13,7 +15,7 @@ interface LayoutEditorState {
   moveObject: (id: string, x: number, y: number) => void
   selectObject: (id?: string) => void
   deleteObject: () => void
-  loadLayout: (layout: Layout) => void
+  loadLayoutTemplate: (layoutTemplate: LayoutTemplate) => void
   loadDefinition: (definition: LayoutDefinition, name?: string) => void
   resetLayout: () => void
 }
@@ -21,7 +23,8 @@ interface LayoutEditorState {
 const emptyDefinition = (): LayoutDefinition => ({ version: 1, ...canvasSize, objects: [] })
 
 export const useLayoutEditorStore = create<LayoutEditorState>((set) => ({
-  layoutName: 'Spike Layout',
+  venueId: defaultVenueId,
+  layoutTemplateName: 'Untitled Layout',
   definition: emptyDefinition(),
   addTable: () =>
     set((state) => {
@@ -47,7 +50,7 @@ export const useLayoutEditorStore = create<LayoutEditorState>((set) => ({
     definition: { ...state.definition, objects: state.definition.objects.filter((object) => object.id !== state.selectedObjectId) },
     selectedObjectId: undefined,
   })),
-  loadLayout: (layout) => set({ layoutId: layout.id, layoutName: layout.name, definition: layout.definition, selectedObjectId: undefined }),
-  loadDefinition: (definition, name = 'Imported Spike Layout') => set({ layoutId: undefined, layoutName: name, definition, selectedObjectId: undefined }),
-  resetLayout: () => set({ layoutId: undefined, layoutName: 'Spike Layout', definition: emptyDefinition(), selectedObjectId: undefined }),
+  loadLayoutTemplate: (layoutTemplate) => set({ layoutTemplateId: layoutTemplate.id, venueId: layoutTemplate.venueId, layoutTemplateName: layoutTemplate.name, definition: layoutTemplate.definition, selectedObjectId: undefined }),
+  loadDefinition: (definition, name = 'Imported Layout') => set({ layoutTemplateId: undefined, layoutTemplateName: name, definition, selectedObjectId: undefined }),
+  resetLayout: () => set({ layoutTemplateId: undefined, layoutTemplateName: 'Untitled Layout', definition: emptyDefinition(), selectedObjectId: undefined }),
 }))
