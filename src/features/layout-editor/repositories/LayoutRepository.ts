@@ -1,8 +1,8 @@
-import type { Layout, SaveLayoutInput } from '../types/layout'
+import type { LayoutTemplate, SaveLayoutTemplateInput } from '../types/layout'
 
 export interface LayoutRepository {
-  save(layout: SaveLayoutInput): Promise<Layout>
-  findById(id: string): Promise<Layout | null>
-  findAll(): Promise<Layout[]>
+  save(layoutTemplate: SaveLayoutTemplateInput): Promise<LayoutTemplate>
+  findById(id: string): Promise<LayoutTemplate | null>
+  findAll(): Promise<LayoutTemplate[]>
   delete(id: string): Promise<void>
 }

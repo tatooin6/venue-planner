@@ -1,6 +1,6 @@
-# Layout Spike
+# Venue Layouts
 
-Technical spike and deployment-first walking skeleton for a future application that manages table layouts and reservations. This repository intentionally validates only the technical architecture: authentication, a JSONB-backed layout editor, client-side JSON import/export, PDF/QR generation, and Vercel SPA deployment. It is not the reservation product.
+Foundation for an application that manages reusable venue layout templates. It currently includes authentication, a JSONB-backed layout editor, client-side JSON import/export, PDF/QR generation, and Vercel SPA deployment.
 
 ## Stack
 
@@ -13,16 +13,16 @@ Technical spike and deployment-first walking skeleton for a future application t
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22 (same major version as CI)
 - A Supabase project
 - A Vercel account for production validation
 
 ## Local setup
 
-1. Install packages with `npm install`.
+1. Install the locked dependencies with `npm ci`.
 2. Copy `.env.example` to `.env.local`.
 3. In Supabase Dashboard, open **Connect** and copy the project URL and publishable key into `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-4. Run the SQL in `supabase/migrations/001_create_layouts.sql` using the Supabase SQL Editor, or apply it through the Supabase CLI.
+4. Configure the Supabase CLI and follow the migration workflow below. For an existing database created manually, reconcile its migration history before applying pending files.
 5. In Supabase Dashboard, create an administrator under **Authentication > Users > Add user** using email and password. Public sign-up is not implemented by this application.
 6. Start the application with `npm run dev`.
 
@@ -33,7 +33,11 @@ The frontend only uses the Supabase publishable key. Never add the service-role 
 - `npm run dev` starts Vite locally.
 - `npm run lint` checks source files.
 - `npm run test` runs the small Vitest domain-validation suite.
-- `npm run build` produces the production build.
+- `npm run build` checks TypeScript with `tsc -b` and produces the production build in `dist`.
+- `npm run preview` serves the latest build locally; open the URL printed in the terminal (usually `http://localhost:4173`).
+- `npx supabase migration list` compares local and remote migration history.
+- `npx supabase db push --dry-run` lists pending migrations without applying them.
+- `npx supabase db push` applies pending migrations to the linked remote project.
 
 ## Vercel deployment
 
@@ -58,4 +62,97 @@ The frontend only uses the Supabase publishable key. Never add the service-role 
 
 ## Scope limits
 
-No venue, event, reservation, guest, capacity, check-in, payment, ticket validation, public pages, or layout versioning features are included. Layout import validates the supported version-1 shape but does not sanitize semantic placement or enforce business rules.
+Venue, event, reservation, guest, capacity, check-in, payment, ticket validation, public pages, and layout versioning workflows are not yet implemented. Layout import validates the supported version-1 shape but does not sanitize semantic placement or enforce business rules.
+
+
+## Supabase migrations and working commits
+
+### CLI setup
+
+The CLI was added once as a development dependency:
+
+```bash
+npm install --save-dev supabase
+npx supabase --version
+npx supabase init
+npx supabase login
+npx supabase link
+npx supabase migration list
+```
+
+`init` creates `supabase/config.toml`; `login` authenticates the CLI; `link` selects the remote project. On a fresh clone, use `npm ci` to install the already recorded dependency and skip `init` if the configuration exists. Verify the linked project before applying changes. No local Docker stack is needed for this remote-only workflow.
+
+### One-time reconciliation of manual changes
+
+These commands were used after confirming that both migrations' changes already existed remotely:
+
+```bash
+npx supabase migration repair 001 002 --status applied
+npx supabase migration list
+npx supabase db push --dry-run
+```
+
+`migration repair` updates the history only; it does not run the SQL or verify the schema. Never mark an unapplied migration as applied. The list should show `001` and `002` in both Local and Remote. The observed dry-run result was `Remote database is up to date.` This means there are no pending files according to history, not that every schema detail or application flow has been tested.
+
+This repair is not part of the normal workflow. A new empty database should execute the migrations, not mark them as already applied. Keep applied migration files unchanged and add new files for subsequent changes.
+
+### Normal workflow for a ticket
+
+1. Create a feature branch and implement the change.
+2. If the database needs a change, generate a new migration and write its SQL:
+
+   ```bash
+   npx supabase migration new describe_the_change
+   ```
+
+3. Review the SQL and confirm the intended remote project. Preview and apply pending migrations:
+
+   ```bash
+   npx supabase db push --dry-run
+   npx supabase db push
+   npx supabase migration list
+   ```
+
+4. Verify the application:
+
+   ```bash
+   npm run lint
+   npm test
+   npm run build
+   npm run preview
+   ```
+
+5. Open the preview URL, sign in, load a layout, move a table, save, refresh and load the same layout again. Also verify JSON export/import when changing the layout domain.
+6. Commit the implementation and migration together, including dependency lockfile/configuration changes when relevant. Open a PR to `main` and require `CI checks` to pass.
+7. After merge and Vercel deployment, repeat the production smoke checklist.
+
+`npm run dev` supports everyday development. `npm run preview` serves the build already generated in `dist`; rebuild after code or environment changes. Preview uses the Supabase URL and publishable key embedded at build time, so local preview can write to the remote database.
+
+
+### Small example: an optional layout description
+
+This is an illustration for a future ticket, not a migration already applied:
+
+```bash
+npx supabase migration new add_layout_description
+```
+
+Write this in the generated timestamped SQL file:
+
+```sql
+alter table public.layouts
+  add column description text;
+```
+
+Then review with `db push --dry-run`, apply with `db push`, adapt the TypeScript model/repository/UI as needed, and perform the automated and manual checks above. Existing layouts keep working because the new field is optional. Commit the new migration together with its related code; do not edit `001` or `002`.
+
+### Files to commit
+
+- Application code and tests for the ticket.
+- New SQL migrations and `supabase/config.toml` / `supabase/.gitignore` when introduced.
+- `package.json` and `package-lock.json` for CLI dependency changes.
+- Updated project documentation.
+
+Keep `.env.local`, credentials and `supabase/.temp` out of Git.
+
+References: [Supabase CLI setup](https://supabase.com/docs/guides/local-development/cli/getting-started), [database migrations](https://supabase.com/docs/guides/deployment/database-migrations), [migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair).
