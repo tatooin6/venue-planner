@@ -80,7 +80,7 @@ function ObjectNode({
         draggable
         onClick={() => selectObject(o.id)}
         onTap={() => selectObject(o.id)}
-        onDragEnd={commit}
+        onDragMove={commit} onDragEnd={commit}
         onTransformEnd={commit}
       >
         {o.type === "table" && o.shape === "circle" ? (

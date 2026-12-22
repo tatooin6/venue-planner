@@ -115,6 +115,13 @@ export function parseLayoutDefinition(json: string): LayoutDefinition {
     throw new Error(
       "The selected JSON is not a supported layout definition. Check version, object types and numeric fields.",
     );
+  if (
+    new Set(definition.objects.map((o) => o.id)).size !==
+    definition.objects.length
+  )
+    throw new Error(
+      "Duplicate object IDs prevent import. Correct the IDs and chair references in the JSON file.",
+    );
   return structuredClone(definition);
 }
 export function serializeTemplate(

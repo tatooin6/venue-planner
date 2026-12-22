@@ -39,7 +39,7 @@ export function duplicateDefinition(d: LayoutDefinition): LayoutDefinition {
         ? {
             ...o,
             id: ids.get(o.id)!,
-            tableId: o.tableId ? ids.get(o.tableId) : undefined,
+            tableId: o.tableId ? (ids.get(o.tableId) ?? o.tableId) : undefined,
           }
         : { ...o, id: ids.get(o.id)! },
     ),
