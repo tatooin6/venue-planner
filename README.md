@@ -57,12 +57,20 @@ The frontend only uses the Supabase publishable key. Never add the service-role 
 4. Save the layout, refresh the page, choose it in **Saved layouts**, and confirm the positions match.
 5. Export JSON, create a new layout, import the exported file, and verify the canvas is restored.
 6. Save the imported layout and confirm it appears remotely after refresh.
-7. Generate the ticket PDF and confirm it includes Architecture Spike, Test Guest, Table 4, and a QR image.
+7. Generate the ticket PDF and confirm it includes Sample Event, Sample Guest, Table 4, and a QR image.
 8. Visit and refresh `https://<your-domain>/app` directly without a 404.
+
+## Venue management
+
+Authenticated users can list, create and edit venues at `/venues`. Apply the new
+venues migration in an authorized environment before using persistence. See
+[the Sprint A implementation notes](docs/SPRINT_A.md) for migration status, security
+coverage, limitations and manual checks. Layout counts and venue detail navigation
+are pending; the existing editor and development PDF/QR preview remain at `/app`.
 
 ## Scope limits
 
-Venue, event, reservation, guest, capacity, check-in, payment, ticket validation, public pages, and layout versioning workflows are not yet implemented. Layout import validates the supported version-1 shape but does not sanitize semantic placement or enforce business rules.
+Event, reservation, guest, capacity, check-in, payment, ticket validation, public pages, and layout versioning workflows are not yet implemented. Layout import validates the supported version-1 shape but does not sanitize semantic placement or enforce business rules.
 
 
 ## Supabase migrations and working commits

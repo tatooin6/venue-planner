@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { signOut } from '../features/auth/services/authService'
 import { LayoutCanvas } from '../features/layout-editor/components/LayoutCanvas'
@@ -6,7 +7,7 @@ import { parseLayoutDefinition } from '../features/layout-editor/services/layout
 import { useLayoutEditorStore } from '../features/layout-editor/store/useLayoutEditorStore'
 import type { LayoutTemplate } from '../features/layout-editor/types/layout'
 import { downloadLayoutDefinition } from '../features/layout-editor/utils/layoutFile'
-import { TicketSpike } from '../features/spike/components/TicketSpike'
+import { TicketPreview } from '../features/dev-tools/components/TicketPreview'
 
 export function AppPage() {
   const layoutTemplateId = useLayoutEditorStore((state) => state.layoutTemplateId)
@@ -73,6 +74,7 @@ export function AppPage() {
       <div><h1 className="text-2xl font-semibold">Venue Layouts</h1><p className="text-sm text-slate-600">Manage reusable venue layout templates</p></div>
       <button className="rounded border border-slate-300 bg-white px-4 py-2 text-sm" type="button" onClick={() => void signOut()}>Logout</button>
     </header>
+    <Link to="/venues" className="text-blue-700 underline">Venues</Link>
     <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap gap-2">
         <button className="rounded border border-slate-300 px-3 py-2 text-sm" type="button" onClick={resetLayout}>New Layout</button>
@@ -97,6 +99,6 @@ export function AppPage() {
         {layoutTemplates.length === 0 && <p className="text-sm text-slate-500">No saved layouts yet.</p>}
       </div>
     </section>
-    <TicketSpike />
+    <TicketPreview />
   </main>
 }
