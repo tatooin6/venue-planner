@@ -31,7 +31,9 @@ The frontend only uses the Supabase publishable key. Never add the service-role 
 ## Commands
 
 - `npm run dev` starts Vite locally.
-- `npm run lint` checks source files.
+- `npm run lint` checks JavaScript and TypeScript with ESLint.
+- `npm run lint:fix` applies available ESLint fixes across the project.
+- `npm run lint:files -- <path>` checks specific files; `npm run lint:fix:files -- <path>` fixes them.
 - `npm run test` runs the small Vitest domain-validation suite.
 - `npm run build` checks TypeScript with `tsc -b` and produces the production build in `dist`.
 - `npm run preview` serves the latest build locally; open the URL printed in the terminal (usually `http://localhost:4173`).
