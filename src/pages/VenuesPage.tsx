@@ -1,52 +1,50 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { venueRepository } from "../features/venues/repositories/SupabaseVenueRepository";
-import { VenueForm } from "../features/venues/components/VenueForm";
-import type { CreateVenueInput, Venue } from "../features/venues/types/venue";
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { venueRepository } from '../features/venues/repositories/SupabaseVenueRepository'
+import { VenueForm } from '../features/venues/components/VenueForm'
+import type { CreateVenueInput, Venue } from '../features/venues/types/venue'
 
 export function VenuesPage() {
-  const [venues, setVenues] = useState<Venue[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>();
-  const [editing, setEditing] = useState<Venue | "new" | null>(null);
-  const [status, setStatus] = useState<string>();
-  const [attempt, setAttempt] = useState(0);
+  const [venues, setVenues] = useState<Venue[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string>()
+  const [editing, setEditing] = useState<Venue | 'new' | null>(null)
+  const [status, setStatus] = useState<string>()
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
-    let active = true;
+    let active = true
     void venueRepository
       .findAll()
       .then((records) => {
-        if (active) setVenues(records);
+        if (active) setVenues(records)
       })
       .catch((caught: unknown) => {
-        if (active)
-          setError(
-            caught instanceof Error ? caught.message : "Unable to load venues.",
-          );
+        if (active) setError(caught instanceof Error ? caught.message : 'Unable to load venues.')
       })
       .finally(() => {
-        if (active) setLoading(false);
-      });
+        if (active) setLoading(false)
+      })
     return () => {
-      active = false;
-    };
-  }, [attempt]);
+      active = false
+    }
+  }, [attempt])
 
   async function save(input: CreateVenueInput) {
     const saved =
-      editing && editing !== "new"
+      editing && editing !== 'new'
         ? await venueRepository.update(editing.id, input)
-        : await venueRepository.create(input);
-    setVenues((current) => [
-      saved,
-      ...current.filter((venue) => venue.id !== saved.id),
-    ]);
-    setStatus(editing === "new" ? "Venue created." : "Venue updated.");
-    setEditing(null);
+        : await venueRepository.create(input)
+    setVenues((current) => [saved, ...current.filter((venue) => venue.id !== saved.id)])
+    setStatus(editing === 'new' ? 'Venue created.' : 'Venue updated.')
+    setEditing(null)
   }
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <Link to="/events" className="text-blue-700 underline">
+        Events
+      </Link>
+
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Venues</h1>
         <Link to="/app" className="text-blue-700 underline">
@@ -57,8 +55,8 @@ export function VenuesPage() {
         type="button"
         disabled={loading || !!error || editing !== null}
         onClick={() => {
-          setStatus(undefined);
-          setEditing("new");
+          setStatus(undefined)
+          setEditing('new')
         }}
         className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
       >
@@ -71,8 +69,8 @@ export function VenuesPage() {
       )}
       {editing && (
         <VenueForm
-          key={editing === "new" ? "new" : editing.id}
-          venue={editing === "new" ? undefined : editing}
+          key={editing === 'new' ? 'new' : editing.id}
+          venue={editing === 'new' ? undefined : editing}
           onSave={save}
           onCancel={() => setEditing(null)}
         />
@@ -85,9 +83,9 @@ export function VenuesPage() {
           <button
             type="button"
             onClick={() => {
-              setError(undefined);
-              setLoading(true);
-              setAttempt((value) => value + 1);
+              setError(undefined)
+              setLoading(true)
+              setAttempt((value) => value + 1)
             }}
           >
             Retry
@@ -104,22 +102,17 @@ export function VenuesPage() {
             >
               <h2 className="text-lg font-semibold">{venue.name}</h2>
               {venue.description && (
-                <p className="whitespace-pre-wrap text-slate-600">
-                  {venue.description}
-                </p>
+                <p className="whitespace-pre-wrap text-slate-600">{venue.description}</p>
               )}
-              <Link
-                to={`/venues/${venue.id}`}
-                className="rounded border px-3 py-2"
-              >
+              <Link to={`/venues/${venue.id}`} className="rounded border px-3 py-2">
                 Open
               </Link>
               <button
                 type="button"
                 disabled={editing !== null}
                 onClick={() => {
-                  setStatus(undefined);
-                  setEditing(venue);
+                  setStatus(undefined)
+                  setEditing(venue)
                 }}
                 className="ml-3 rounded border px-3 py-2 disabled:opacity-50"
                 aria-label={`Edit ${venue.name}`}
@@ -131,5 +124,5 @@ export function VenuesPage() {
         </div>
       )}
     </main>
-  );
+  )
 }
