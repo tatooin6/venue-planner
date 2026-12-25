@@ -7,7 +7,7 @@ Foundation for an application that manages reusable venue layout templates. It c
 - React, TypeScript (strict), Vite, React Router, Tailwind CSS
 - Zustand for editable canvas state
 - React Konva for the interactive canvas
-- Supabase Auth and Postgres Data API, behind `LayoutRepository`
+- Supabase Auth and Postgres Data API, behind repository interfaces
 - jsPDF and qrcode, entirely client-side
 - Konva
 
@@ -38,8 +38,8 @@ The frontend only uses the Supabase publishable key. Never add the service-role 
 - `npm run build` checks TypeScript with `tsc -b` and produces the production build in `dist`.
 - `npm run preview` serves the latest build locally; open the URL printed in the terminal (usually `http://localhost:4173`).
 - `npx supabase migration list` compares local and remote migration history.
-- `npx supabase db push --dry-run` lists pending migrations without applying them.
-- `npx supabase db push` applies pending migrations to the linked remote project.
+- `npx supabase db push --dry-run --remote` lists pending migrations without applying them.
+- `npx supabase db push --remote` applies pending migrations to the linked remote project.
 
 ## Vercel deployment
 
@@ -53,27 +53,43 @@ The frontend only uses the Supabase publishable key. Never add the service-role 
 
 ## Manual production checklist
 
-1. Open `/app` directly while signed out and confirm redirect to `/login`.
-2. Sign in with the administrator account.
-3. Add one table and four chairs, drag them to distinct positions, and select/delete one object if desired.
-4. Save the layout, refresh the page, choose it in **Saved layouts**, and confirm the positions match.
-5. Export JSON, create a new layout, import the exported file, and verify the canvas is restored.
-6. Save the imported layout and confirm it appears remotely after refresh.
-7. Generate the ticket PDF and confirm it includes Sample Event, Sample Guest, Table 4, and a QR image.
-8. Visit and refresh `https://<your-domain>/app` directly without a 404.
+1. Verify private route redirects while signed out, then sign in.
+2. Open a venue, create a template, add/transform tables and chairs, save and reload.
+3. Duplicate and export/import a template and verify independent copies.
+4. Create an event from the saved template, verify capacity, then change the source
+   template and confirm the event snapshot stays independent.
+5. Create reservations to the exact limit and confirm excess guests are rejected.
+6. Reload event overview and occupancy. Enter/save/exit event geometry editing;
+   verify capacities, reservations and source template remain unchanged.
+7. Verify owner isolation with a second user and run the detailed
+   [smoke and concurrency checks](docs/EVENTS_RESERVATIONS.md).
+8. At `/app`, generate the sample PDF/QR and inspect the download.
 
-## Venue management
+## Venues, templates, events and reservations
 
-Authenticated users can list, create and edit venues at `/venues`. Apply the new
-venues migration in an authorized environment before using persistence. See
-[the Sprint A implementation notes](docs/SPRINT_A.md) for migration status, security
-coverage, limitations and manual checks. Layout counts and venue detail navigation
-are pending; the existing editor and development PDF/QR preview remain at `/app`.
+`/venues` manages venues and `/venues/:venueId` manages their layout templates.
+`/events` lists events; `/events/new` creates an independent snapshot of a saved
+layout. Event overview supports reservations and derived occupancy. The read-only
+snapshot view has an explicit event-only geometry editor. Source templates are
+never changed by event editing. `/app` retains the development PDF/QR preview.
+
+See [Events and reservations](docs/EVENTS_RESERVATIONS.md) for schema/RPC security,
+local test coverage, concurrency limits and the manual smoke checklist.
+
+New migration: `20261223120000_events_reservations.sql`, after the existing
+`20261222120000_layout_templates.sql`. It has not been applied remotely by this
+implementation. Follow the manual workflow: review
+`npx supabase db push --dry-run --remote`, then, only after approval,
+`npx supabase db push --remote`. Preserve existing data and verify migration history;
+never reset the remote database. Sources with historical events cannot be deleted.
 
 ## Scope limits
 
-Event, reservation, guest, capacity, check-in, payment, ticket validation, public pages, and layout versioning workflows are not yet implemented. Layout import validates the supported version-1 shape but does not sanitize semantic placement or enforce business rules.
-
+Reservation editing/cancellation, events beyond creation and geometry editing,
+payments, check-in, real tickets and public pages remain outside this delivery.
+Availability refreshes after local writes, on focus and every 15 seconds; PostgreSQL
+always validates capacity atomically. Production smoke tests and independent-session
+concurrency verification remain manual release steps.
 
 ## Supabase migrations and working commits
 
@@ -99,7 +115,7 @@ These commands were used after confirming that both migrations' changes already 
 ```bash
 npx supabase migration repair 001 002 --status applied
 npx supabase migration list
-npx supabase db push --dry-run
+npx supabase db push --dry-run --remote
 ```
 
 `migration repair` updates the history only; it does not run the SQL or verify the schema. Never mark an unapplied migration as applied. The list should show `001` and `002` in both Local and Remote. The observed dry-run result was `Remote database is up to date.` This means there are no pending files according to history, not that every schema detail or application flow has been tested.
@@ -118,8 +134,8 @@ This repair is not part of the normal workflow. A new empty database should exec
 3. Review the SQL and confirm the intended remote project. Preview and apply pending migrations:
 
    ```bash
-   npx supabase db push --dry-run
-   npx supabase db push
+   npx supabase db push --dry-run --remote
+   npx supabase db push --remote
    npx supabase migration list
    ```
 
@@ -138,7 +154,6 @@ This repair is not part of the normal workflow. A new empty database should exec
 
 `npm run dev` supports everyday development. `npm run preview` serves the build already generated in `dist`; rebuild after code or environment changes. Preview uses the Supabase URL and publishable key embedded at build time, so local preview can write to the remote database.
 
-
 ### Small example: an optional layout description
 
 This is an illustration for a future ticket, not a migration already applied:
@@ -150,7 +165,7 @@ npx supabase migration new add_layout_description
 Write this in the generated timestamped SQL file:
 
 ```sql
-alter table public.layouts
+alter table public.layout_templates
   add column description text;
 ```
 
